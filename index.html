@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEP Finder Pro - Consulta Avançada de CEP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-bg: #1a1a2e;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #2c3e50;
+            --border-radius: 20px;
+            --box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape1 { width: 100px; height: 100px; top: 20%; left: 10%; animation-delay: 0s; }
+        .shape2 { width: 150px; height: 150px; top: 60%; right: 15%; animation-delay: 2s; }
+        .shape3 { width: 80px; height: 80px; bottom: 20%; left: 20%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--success-gradient);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        .search-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-search {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-search:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-search.loading {
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: none;
+            margin-right: 10px;
+        }
+
+        .loading .spinner {
+            display: inline-block;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 5px;
+            border-radius: 15px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--text-primary);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .address-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item i {
+            margin-right: 10px;
+            color: #667eea;
+            width: 20px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-right: 8px;
+        }
+
+        .info-value {
+            color: #495057;
+        }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateX(5px);
+        }
+
+        .alert {
+            border-radius: 15px;
+            border: none;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            background: var(--secondary-gradient);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 15px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .map-container {
+            margin-top: 20px;
+            height: 200px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #dee2e6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .app-card {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .address-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                justify-content: center;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-gradient);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .copy-notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="floating-shape shape1"></div>
+        <div class="floating-shape shape2"></div>
+        <div class="floating-shape shape3"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="app-card animate__animated animate__fadeInUp">
+            <div class="header">
+                <h1><i class="fas fa-map-marker-alt"></i> CEP Finder Pro</h1>
+                <p>Consulta avançada de CEP com histórico e funcionalidades extras</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('busca')">
+                    <i class="fas fa-search"></i> Buscar CEP
+                </button>
+                <button class="tab" onclick="switchTab('endereco')">
+                    <i class="fas fa-map"></i> Buscar por Endereço
+                </button>
+                <button class="tab" onclick="switchTab('historico')">
+                    <i class="fas fa-history"></i> Histórico
+                </button>
+            </div>
+
+            <!-- Busca por CEP -->
+            <div id="busca" class="tab-content active">
+                <div class="search-section">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="cep" placeholder="Digite o CEP (ex: 01001-000)" maxlength="9">
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-search" onclick="buscarCEP()">
+                            <i class="fas fa-spinner fa-spin spinner"></i>
+                            <i class="fas fa-search"></i> Buscar CEP
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Busca por Endereço -->
+            <div id="endereco" class="tab-content">
+                <div class="search-section">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="uf" placeholder="UF (ex: SP)" maxlength="2">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="cidade" placeholder="Cidade">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="logradouro" placeholder="Logradouro">
+                        </div>
+                    </div>
+                    <div class="d-grid mt-3">
+                        <button class="btn btn-search" onclick="buscarEndereco()">
+                            <i class="fas fa-spinner fa-spin spinner"></i>
+                            <i class="fas fa-map-marker-alt"></i> Buscar Endereço
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Histórico -->
+            <div id="historico" class="tab-content">
+                <div class="history-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-history"></i> Histórico de Consultas</h5>
+                        <button class="btn btn-outline-danger btn-sm" onclick="limparHistorico()">
+                            <i class="fas fa-trash"></i> Limpar
+                        </button>
+                    </div>
+                    <div id="listaHistorico">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>Nenhuma consulta realizada ainda</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalConsultas">0</div>
+                    <div class="stat-label">Consultas</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="sucessoConsultas">0</div>
+                    <div class="stat-label">Sucessos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="erroConsultas">0</div>
+                    <div class="stat-label">Erros</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="tempoMedio">0ms</div>
+                    <div class="stat-label">Tempo Médio</div>
+                </div>
+            </div>
+
+            <!-- Resultado -->
+            <div id="resultado"></div>
+        </div>
+    </div>
+
+    <!-- Notificação de Cópia -->
+    <div class="copy-notification" id="copyNotification">
+        <i class="fas fa-check"></i> Copiado para a área de transferência!
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variáveis globais
+        let historico = JSON.parse(localStorage.getItem('cepHistorico')) || [];
+        let estatisticas = JSON.parse(localStorage.getItem('cepEstatisticas')) || {
+            total: 0,
+            sucesso: 0,
+            erro: 0,
+            tempos: []
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            formatarCamposCEP();
+            atualizarEstatisticas();
+            atualizarHistorico();
+            
+            // Enter para buscar
+            document.getElementById('cep').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') buscarCEP();
+            });
+            
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && document.getElementById('endereco').classList.contains('active')) {
+                    buscarEndereco();
+                }
+            });
+        });
+
+        // Formatação de campos
+        function formatarCamposCEP() {
+            const cepInput = document.getElementById('cep');
+            cepInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 5) {
+                    value = value.substring(0, 5) + '-' + value.substring(5, 8);
+                }
+                e.target.value = value;
+            });
+
+            const ufInput = document.getElementById('uf');
+            ufInput.addEventListener('input', function(e) {
+                e.target.value = e.target.value.toUpperCase();
+            });
+        }
+
+        // Troca de abas
+        function switchTab(tabName) {
+            // Remove active de todas as tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Adiciona active na tab clicada
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // Limpa resultado ao trocar de aba
+            document.getElementById('resultado').innerHTML = '';
+        }
+
+        // Busca por CEP
+        async function buscarCEP() {
+            const cep = document.getElementById('cep').value.replace(/\D/g, '');
+            const resultado = document.getElementById('resultado');
+            const btnBuscar = event.target;
+            
+            if (cep.length !== 8) {
+                mostrarAlerta('Digite um CEP válido com 8 dígitos.', 'warning');
+                return;
+            }
+
+            // Loading
+            btnBuscar.classList.add('loading');
+            btnBuscar.disabled = true;
+            
+            const startTime = Date.now();
+            
+            try {
+                const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await response.json();
+                const endTime = Date.now();
+                const tempo = endTime - startTime;
+                
+                if (data.erro) {
+                    mostrarAlerta('❌ CEP não encontrado.', 'danger');
+                    registrarEstatistica(false, tempo);
+                } else {
+                    mostrarResultado(data, tempo);
+                    adicionarAoHistorico(data, 'cep');
+                    registrarEstatistica(true, tempo);
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao consultar o CEP. Verifique sua conexão.', 'danger');
+                registrarEstatistica(false, Date.now() - startTime);
+            } finally {
+                btnBuscar.classList.remove('loading');
+                btnBuscar.disabled = false;
+            }
+        }
+
+        // Busca por endereço
+        async function buscarEndereco() {
+            const uf = document.getElementById('uf').value.trim();
+            const cidade = document.getElementById('cidade').value.trim();
+            const logradouro = document.getElementById('logradouro').value.trim();
+            
+            if (!uf || !cidade || !logradouro) {
+                mostrarAlerta('Preencha todos os campos (UF, Cidade e Logradouro).', 'warning');
+                return;
+            }
+
+            if (uf.length !== 2) {
+                mostrarAlerta('UF deve ter exatamente 2 caracteres.', 'warning');
+                return;
+            }
+
+            const btnBuscar = event.target;
+            btnBuscar.classList.add('loading');
+            btnBuscar.disabled = true;
+            
+            const startTime = Date.now();
+            
+            try {
+                const response = await fetch(`https://viacep.com.br/ws/${uf}/${cidade}/${logradouro}/json/`);
+                const data = await response.json();
+                const endTime = Date.now();
+                const tempo = endTime - startTime;
+                
+                if (data.length === 0) {
+                    mostrarAlerta('❌ Nenhum endereço encontrado.', 'danger');
+                    registrarEstatistica(false, tempo);
+                } else {
+                    mostrarResultadosMultiplos(data, tempo);
+                    registrarEstatistica(true, tempo);
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao consultar o endereço. Verifique sua conexão.', 'danger');
+                registrarEstatistica(false, Date.now() - startTime);
+            } finally {
+                btnBuscar.classList.remove('loading');
+                btnBuscar.disabled = false;
+            }
+        }
+
+        // Mostrar resultado único
+        function mostrarResultado(data, tempo) {
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = `
+                <div class="result-card fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-success mb-0">
+                            <i class="fas fa-check-circle"></i> Endereço Encontrado
+                        </h5>
+                        <small class="text-muted">${tempo}ms</small>
+                    </div>
+                    
+                    <div class="address-info">
+                        <div class="info-item">
+                            <i class="fas fa-road"></i>
+                            <div>
+                                <span class="info-label">Logradouro:</span>
+                                <span class="info-value">${data.logradouro || 'Não informado'}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-signs"></i>
+                            <div>
+                                <span class="info-label">Bairro:</span>
+                                <span class="info-value">${data.bairro || 'Não informado'}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-city"></i>
+                            <div>
+                                <span class="info-label">Cidade:</span>
+                                <span class="info-value">${data.localidade}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-flag"></i>
+                            <div>
+                                <span class="info-label">Estado:</span>
+                                <span class="info-value">${data.uf}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-mail-bulk"></i>
+                            <div>
+                                <span class="info-label">CEP:</span>
+                                <span class="info-value">${data.cep}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-hashtag"></i>
+                            <div>
+                                <span class="info-label">IBGE:</span>
+                                <span class="info-value">${data.ibge}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <span class="info-label">DDD:</span>
+                                <span class="info-value">${data.ddd}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-building"></i>
+                            <div>
+                                <span class="info-label">Complemento:</span>
+                                <span class="info-value">${data.complemento || 'Não informado'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="btn-action" onclick="copiarEndereco('${data.logradouro}, ${data.bairro}, ${data.localidade} - ${data.uf}, ${data.cep}')">
+                            <i class="fas fa-copy"></i> Copiar Endereço
+                        </button>
+                        <button class="btn-action" onclick="copiarCEP('${data.cep}')">
+                            <i class="fas fa-clipboard"></i> Copiar CEP
+                        </button>
+                        <button class="btn-action" onclick="compartilhar('${data.logradouro}, ${data.bairro}, ${data.localidade} - ${data.uf}')">
+                            <i class="fas fa-share"></i> Compartilhar
+                        </button>
+                        <button class="btn-action" onclick="verNoMapa('${data.localidade}', '${data.uf}')">
+                            <i class="fas fa-map"></i> Ver no Mapa
+                        </button>
+                    </div>
+
+                    <div class="map-container">
+                        <div class="text-muted">
+                            <i class="fas fa-map fa-2x mb-2"></i>
+                            <p>Clique em "Ver no Mapa" para visualizar a localização</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Mostrar múltiplos resultados
+        function mostrarResultadosMultiplos(data, tempo) {
+            const resultado = document.getElementById('resultado');
+            let html = `
+                <div class="result-card fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-success mb-0">
+                            <i class="fas fa-check-circle"></i> ${data.length} Endereço(s) Encontrado(s)
+                        </h5>
+                        <small class="text-muted">${tempo}ms</small>
+                    </div>
+                    <div class="row">
+            `;
+
+            data.forEach((endereco, index) => {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3 h-100" style="background: rgba(102, 126, 234, 0.02);">
+                            <h6 class="text-primary mb-2">
+                                <i class="fas fa-map-marker-alt"></i> Resultado ${index + 1}
+                            </h6>
+                            <div class="small">
+                                <div><strong>CEP:</strong> ${endereco.cep}</div>
+                                <div><strong>Logradouro:</strong> ${endereco.logradouro || 'Não informado'}</div>
+                                <div><strong>Bairro:</strong> ${endereco.bairro || 'Não informado'}</div>
+                                <div><strong>Cidade:</strong> ${endereco.localidade}</div>
+                                <div><strong>UF:</strong> ${endereco.uf}</div>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm mt-2" onclick="selecionarEndereco('${endereco.cep}')">
+                                <i class="fas fa-eye"></i> Ver Detalhes
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Adicionar ao histórico
+                adicionarAoHistorico(endereco, 'endereco');
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            resultado.innerHTML = html;
+        }
+
+        // Selecionar endereço específico dos resultados múltiplos
+        async function selecionarEndereco(cep) {
+            try {
+                const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await response.json();
+                
+                if (!data.erro) {
+                    mostrarResultado(data, 0);
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao buscar detalhes do endereço.', 'danger');
+            }
+        }
+
+        // Mostrar alertas
+        function mostrarAlerta(mensagem, tipo) {
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = `
+                <div class="alert alert-${tipo} fade-in">
+                    <i class="fas fa-${tipo === 'success' ? 'check' : tipo === 'danger' ? 'times' : 'exclamation-triangle'}"></i>
+                    ${mensagem}
+                </div>
+            `;
+        }
+
+        // Funções de ação rápida
+        function copiarEndereco(endereco) {
+            navigator.clipboard.writeText(endereco).then(() => {
+                mostrarNotificacao('Endereço copiado!');
+            });
+        }
+
+        function copiarCEP(cep) {
+            navigator.clipboard.writeText(cep).then(() => {
+                mostrarNotificacao('CEP copiado!');
+            });
+        }
+
+        function compartilhar(endereco) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Endereço encontrado',
+                    text: endereco,
+                    url: window.location.href
+                });
+            } else {
+                copiarEndereco(endereco);
+                mostrarNotificacao('Endereço copiado para compartilhar!');
+            }
+        }
+
+        function verNoMapa(cidade, uf) {
+            const url = `https://www.google.com/maps/search/${encodeURIComponent(cidade + ', ' + uf)}`;
+            window.open(url, '_blank');
+        }
+
+        // Notificação
+        function mostrarNotificacao(mensagem) {
+            const notification = document.getElementById('copyNotification');
+            notification.innerHTML = `<i class="fas fa-check"></i> ${mensagem}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Histórico
+        function adicionarAoHistorico(data, tipo) {
+            const item = {
+                ...data,
+                tipo: tipo,
+                timestamp: new Date().toLocaleString('pt-BR'),
+                id: Date.now()
+            };
+            
+            historico.unshift(item);
+            
+            // Manter apenas os últimos 50
+            if (historico.length > 50) {
+                historico = historico.slice(0, 50);
+            }
+            
+            localStorage.setItem('cepHistorico', JSON.stringify(historico));
+            atualizarHistorico();
+        }
+
+        function atualizarHistorico() {
+            const lista = document.getElementById('listaHistorico');
+            
+            if (historico.length === 0) {
+                lista.innerHTML = `
+                    <div class="text-center text-muted">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>Nenhuma consulta realizada ainda</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            historico.forEach(item => {
+                html += `
+                    <div class="history-item" onclick="buscarDoHistorico('${item.cep}')">
+                        <div>
+                            <div class="fw-bold">
+                                <i class="fas fa-${item.tipo === 'cep' ? 'search' : 'map-marker-alt'}"></i>
+                                ${item.cep} - ${item.localidade}, ${item.uf}
+                            </div>
+                            <small class="text-muted">
+                                ${item.logradouro ? item.logradouro + ', ' : ''}${item.bairro || ''}
+                            </small>
+                            <div class="small text-muted mt-1">
+                                <i class="fas fa-clock"></i> ${item.timestamp}
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation(); removerDoHistorico(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            lista.innerHTML = html;
+        }
+
+        function buscarDoHistorico(cep) {
+            document.getElementById('cep').value = cep;
+            switchTab('busca');
+            document.querySelector('.tab[onclick="switchTab(\'busca\')"]').classList.add('active');
+            buscarCEP();
+        }
+
+        function removerDoHistorico(id) {
+            historico = historico.filter(item => item.id !== id);
+            localStorage.setItem('cepHistorico', JSON.stringify(historico));
+            atualizarHistorico();
+            atualizarEstatisticas();
+        }
+
+        function limparHistorico() {
+            if (confirm('Tem certeza que deseja limpar todo o histórico?')) {
+                historico = [];
+                localStorage.removeItem('cepHistorico');
+                estatisticas = { total: 0, sucesso: 0, erro: 0, tempos: [] };
+                localStorage.removeItem('cepEstatisticas');
+                atualizarHistorico();
+                atualizarEstatisticas();
+                mostrarNotificacao('Histórico limpo com sucesso!');
+            }
+        }
+
+        // Estatísticas
+        function registrarEstatistica(sucesso, tempo) {
+            estatisticas.total++;
+            if (sucesso) {
+                estatisticas.sucesso++;
+            } else {
+                estatisticas.erro++;
+            }
+            estatisticas.tempos.push(tempo);
+            
+            // Manter apenas os últimos 100 tempos
+            if (estatisticas.tempos.length > 100) {
+                estatisticas.tempos = estatisticas.tempos.slice(-100);
+            }
+            
+            localStorage.setItem('cepEstatisticas', JSON.stringify(estatisticas));
+            atualizarEstatisticas();
+        }
+
+        function atualizarEstatisticas() {
+            document.getElementById('totalConsultas').textContent = estatisticas.total;
+            document.getElementById('sucessoConsultas').textContent = estatisticas.sucesso;
+            document.getElementById('erroConsultas').textContent = estatisticas.erro;
+            
+            if (estatisticas.tempos.length > 0) {
+                const tempoMedio = Math.round(
+                    estatisticas.tempos.reduce((a, b) => a + b, 0) / estatisticas.tempos.length
+                );
+                document.getElementById('tempoMedio').textContent = `${tempoMedio}ms`;
+            } else {
+                document.getElementById('tempoMedio').textContent = '0ms';
+            }
+        }
+
+        // Atalhos de teclado
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K para focar na busca
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('cep').focus();
+            }
+            
+            // Ctrl/Cmd + H para ir ao histórico
+            if ((e.ctrlKey || e.metaKey) && e.key === 'h') {
+                e.preventDefault();
+                switchTab('historico');
+                document.querySelector('.tab[onclick="switchTab(\'historico\')"]').classList.add('active');
+            }
+            
+            // Escape para limpar resultado
+            if (e.key === 'Escape') {
+                document.getElementById('resultado').innerHTML = '';
+            }
+        });
+
+        // PWA - Service Worker (opcional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                // Registrar service worker aqui se necessário
+            });
+        }
+
+        // Detectar modo escuro do sistema
+        function detectarModoEscuro() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // Geolocalização para sugerir CEPs próximos (futuro)
+        function obterLocalizacao() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    // Implementar busca por coordenadas
+                    console.log('Localização:', position.coords.latitude, position.coords.longitude);
+                });
+            }
+        }
+
+        // Auto-complete de cidades brasileiras (futuro)
+        const cidadesBrasil = [
+            'São Paulo, SP', 'Rio de Janeiro, RJ', 'Brasília, DF', 'Salvador, BA',
+            'Fortaleza, CE', 'Belo Horizonte, MG', 'Manaus, AM', 'Curitiba, PR',
+            'Recife, PE', 'Goiânia, GO', 'Belém, PA', 'Porto Alegre, RS'
+        ];
+
+        // Implementar auto-complete
+        function implementarAutoComplete() {
+            const cidadeInput = document.getElementById('cidade');
+            
+            cidadeInput.addEventListener('input', function() {
+                const valor = this.value.toLowerCase();
+                const sugestoes = cidadesBrasil.filter(cidade => 
+                    cidade.toLowerCase().includes(valor)
+                );
+                
+                // Mostrar sugestões (implementar dropdown)
+            });
+        }
+
+        // Analytics simples
+        function registrarEvento(acao, categoria = 'CEP') {
+            // Implementar analytics se necessário
+            console.log(`Evento: ${categoria} - ${acao}`);
+        }
+
+        // Validações extras
+        function validarCEP(cep) {
+            const cepRegex = /^[0-9]{5}-?[0-9]{3}$/;
+            return cepRegex.test(cep);
+        }
+
+        function validarUF(uf) {
+            const ufsValidas = [
+                'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+                'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+                'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+            ];
+            return ufsValidas.includes(uf.toUpperCase());
+        }
+
+        // Exportar histórico
+        function exportarHistorico() {
+            const dados = JSON.stringify(historico, null, 2);
+            const blob = new Blob([dados], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `historico-cep-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            mostrarNotificacao('Histórico exportado com sucesso!');
+        }
+
+        // Importar histórico
+        function importarHistorico() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const dados = JSON.parse(e.target.result);
+                            if (Array.isArray(dados)) {
+                                historico = [...dados, ...historico];
+                                localStorage.setItem('cepHistorico', JSON.stringify(historico));
+                                atualizarHistorico();
+                                mostrarNotificacao('Histórico importado com sucesso!');
+                            } else {
+                                throw new Error('Formato inválido');
+                            }
+                        } catch (error) {
+                            mostrarAlerta('Erro ao importar histórico. Arquivo inválido.', 'danger');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            input.click();
+        }
+
+        // Modo offline
+        window.addEventListener('online', function() {
+            mostrarNotificacao('Conexão restaurada!');
+        });
+
+        window.addEventListener('offline', function() {
+            mostrarNotificacao('Você está offline. Algumas funcionalidades podem não funcionar.');
+        });
+
+        // Inicializar funcionalidades extras
+        detectarModoEscuro();
+        implementarAutoComplete();
+    </script>
+</body>
+</html>
